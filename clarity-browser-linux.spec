@@ -40,12 +40,12 @@ install -Dpm0644 %{SOURCE2} %{buildroot}%{_datadir}/icons/hicolor/512x512/apps/c
 %{_datadir}/icons/hicolor/512x512/apps/clarity-browser.png
 
 %changelog
-* Thu Dec 31 2026 clarity-browser-linux packager <packager@localhost> - 1.1.1-2
+* Thu Dec 31 2026 TwoTimeMilestone4 - 1.1.1-2
 - Open in its own window by default
 
-* Thu Dec 31 2026 clarity-browser-linux packager <packager@localhost> - 1.1.1-1
+* Thu Dec 31 2026 TwoTimeMilestone4 - 1.1.1-1
 - Match upstream Clarity Browser 1.1.1
 - Add README
 
-* Thu Dec 31 2026 clarity-browser-linux packager <packager@localhost> - 0.1.0-1
+* Thu Dec 31 2026 TwoTimeMilestone4 - 0.1.0-1
 - Initial package
