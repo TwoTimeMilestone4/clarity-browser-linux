@@ -26,12 +26,27 @@ upstream GitHub release, installs it into Waydroid and starts it.
 # Fedora
 sudo dnf install ./clarity-browser-linux-1.1.1-2*.noarch.rpm
 
-# openSUSE (unsigned package)
+# openSUSE: add the Waydroid repository first (see below)
 sudo zypper install --allow-unsigned-rpm ./clarity-browser-linux-1.1.1-2*.noarch.rpm
 
 sudo waydroid init      # first time only
 clarity-browser
 ```
+
+### openSUSE Tumbleweed: Waydroid repository
+
+A plain Tumbleweed setup may not provide `waydroid`. Add the OBS repository
+`Emulators:/Waydroid` before installing this package:
+
+```bash
+sudo zypper addrepo -f "https://download.opensuse.org/repositories/Emulators:/Waydroid/openSUSE_Tumbleweed/Emulators:Waydroid.repo"
+sudo zypper refresh
+sudo zypper install waydroid
+```
+
+zypper asks you to trust the repository key; check it before accepting.
+This comes from a user report on the openSUSE forums (October 2026) and is not
+tested by this project. Leap and Slowroll are not covered.
 
 ## Commands
 
