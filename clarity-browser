@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Runs the Clarity Browser Android APK on Linux through Waydroid.
+set -euo pipefail
+
+PKG=com.clarity.browser
+API=${CLARITY_API:-https://api.github.com/repos/CarlMaxwell/Clarity-Browser/releases/latest}
+CERT=28208b34a2c018c9085cfc2895ca8882efccc055e661d7cd200f3d3301020aa3
+
+die() {
+    echo "clarity-browser: $*" >&2
+    if [ ! -t 2 ] && command -v notify-send >/dev/null; then notify-send "Clarity Browser" "$*" || true; fi
+    exit 1
+}
+
+usage() {
+    cat <<USAGE
+Usage: clarity-browser [launch | install [FILE.apk] | update | remove | help]
+First time:  sudo waydroid init
+             clarity-browser
+USAGE
+}
+
+session_up() { waydroid status 2>/dev/null | grep -Eq '^Session:[[:space:]]+RUNNING'; }
+
+start_session() {
+    command -v waydroid >/dev/null || die "waydroid is not installed"
+    [ -n "${WAYLAND_DISPLAY:-}" ] || die "Waydroid needs a Wayland session"
+    session_up && return
+    systemctl is-active --quiet waydroid-container ||
+        systemctl start waydroid-container ||
+        die "cannot start waydroid-container (run: sudo systemctl enable --now waydroid-container)"
+    local log=${XDG_RUNTIME_DIR:-/tmp}/clarity-waydroid.log
+    nohup waydroid session start >"$log" 2>&1 &
+    for _ in $(seq 60); do session_up && return; sleep 1; done
+    die "Waydroid did not start. Did you run 'sudo waydroid init'? Log: $log"
+}
+
+# Once per user: give Android apps their own windows. Later manual changes are kept.
+windowed_default() {
+    local mark=${XDG_CONFIG_HOME:-$HOME/.config}/clarity-browser/windowed-set
+    [ -e "$mark" ] && return
+    if [ "$(waydroid prop get persist.waydroid.multi_windows 2>/dev/null)" != true ]; then
+        waydroid prop set persist.waydroid.multi_windows true || die "could not enable window mode"
+        waydroid session stop
+        for _ in $(seq 30); do session_up || break; sleep 1; done
+        start_session
+    fi
+    mkdir -p "${mark%/*}" && : >"$mark"
+}
+
+installed() { waydroid app list 2>/dev/null | grep -Fq "$PKG"; }
+
+verify_cert() {
+    if ! command -v apksigner >/dev/null; then
+        echo "Note: apksigner not found, signing certificate NOT checked." >&2
+        return
+    fi
+    apksigner verify --print-certs "$1" | grep -qi "SHA-256 digest: $CERT" ||
+        die "APK is not signed with the Clarity Browser certificate"
+}
+
+# Prints: APK name, APK URL, SHA256SUMS URL (or "-")
+pick_asset() {
+    python3 -I -c '
+import json, platform, sys
+abi = {"x86_64": "x86_64", "aarch64": "arm64-v8a"}.get(platform.machine())
+if not abi:
+    sys.exit("unsupported CPU: " + platform.machine())
+assets = json.load(sys.stdin).get("assets", [])
+apks = [a for a in assets if a["name"].endswith(".apk")]
+hits = [a for a in apks if abi in a["name"]] or [a for a in apks if "universal" in a["name"]]
+if not hits:
+    sys.exit("no APK for " + abi + " in the latest release")
+sums = next((a["browser_download_url"] for a in assets if a["name"] == "SHA256SUMS.txt"), "-")
+print(hits[0]["name"], hits[0]["browser_download_url"], sums, sep="\n")
+'
+}
+
+download_and_install() {
+    local tmp meta name url sums want
+    tmp=$(mktemp -d); trap "$(printf 'rm -rf %q' "$tmp")" EXIT
+    meta=$(curl -fsSL "$API" | pick_asset) || die "could not find a release APK; download it by hand and run: clarity-browser install FILE.apk"
+    { read -r name; read -r url; read -r sums; } <<<"$meta"
+    case $name in */*|.*) die "bad asset name";; esac
+    echo "Downloading $name"
+    curl -fL --progress-bar -o "$tmp/$name" "$url" || die "download failed"
+    if [ "$sums" != - ]; then
+        want=$(curl -fsSL "$sums" | awk -v n="$name" '$2==n {print $1}')
+        [ -n "$want" ] || die "$name is missing from SHA256SUMS.txt"
+        echo "$want  $tmp/$name" | sha256sum -c --quiet || die "checksum mismatch"
+    fi
+    install_file "$tmp/$name"
+}
+
+install_file() {
+    [ -f "$1" ] || die "no such file: $1"
+    verify_cert "$1"
+    start_session
+    waydroid app install "$(realpath "$1")"
+    for _ in $(seq 30); do installed && { echo "Installed."; return; }; sleep 1; done
+    die "install did not complete"
+}
+
+case ${1:-launch} in
+    launch) start_session; windowed_default; installed || download_and_install; waydroid app launch "$PKG" ;;
+    install) if [ -n "${2:-}" ]; then install_file "$2"; else download_and_install; fi ;;
+    update) download_and_install ;;
+    remove) start_session; waydroid app remove "$PKG" ;;
+    help|-h|--help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac

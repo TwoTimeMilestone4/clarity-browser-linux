@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Clarity Browser
+Comment=Privacy-focused GeckoView browser, run through Waydroid
+Exec=clarity-browser
+Icon=clarity-browser
+Terminal=false
+Categories=Network;WebBrowser;
