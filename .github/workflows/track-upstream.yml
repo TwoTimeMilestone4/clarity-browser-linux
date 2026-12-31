@@ -6,43 +6,27 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency: track-upstream
 
 jobs:
-  update:
+  check:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Check for a newer release
-        id: bump
+        id: check
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: ./scripts/update-version.sh
+        run: ./scripts/update-version.sh --check
 
-      - name: Test build on Fedora
-        if: steps.bump.outputs.version
-        run: |
-          mkdir out
-          docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" fedora:latest bash -ec '
-            dnf -qy install rpm-build
-            rpmbuild -bb --define "_sourcedir /src" --define "_rpmdir /out" /src/clarity-browser-linux.spec'
-
-      - name: Upload RPM
-        if: steps.bump.outputs.version
-        uses: actions/upload-artifact@v4
-        with:
-          name: clarity-browser-linux-${{ steps.bump.outputs.version }}
-          path: out/noarch/*.rpm
-
-      - name: Commit and push
-        if: steps.bump.outputs.version
-        env:
-          VERSION: ${{ steps.bump.outputs.version }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Update to Clarity Browser $VERSION"
-          git push
+  update:
+    needs: check
+    if: needs.check.outputs.version != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/update-spec.yml

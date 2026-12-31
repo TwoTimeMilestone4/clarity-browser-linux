@@ -27,6 +27,12 @@ if [ "$new" = "$old" ] || [ "$(printf '%s\n' "$old" "$new" | sort -V | tail -1)"
     exit 0
 fi
 
+if [ "${1:-}" = --check ]; then
+    echo "Newer release: $old -> $new"
+    [ -z "${GITHUB_OUTPUT:-}" ] || echo "version=$new" >>"$GITHUB_OUTPUT"
+    exit 0
+fi
+
 echo "Updating $old -> $new"
 entry="* $(LC_ALL=C date -u '+%a %b %d %Y') TwoTimeMilestone4 - $new-1\n- Update to upstream Clarity Browser $new\n"
 sed -i -E \
