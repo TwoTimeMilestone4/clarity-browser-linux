@@ -109,6 +109,10 @@ Two GitHub Actions workflows keep the package current:
 The download is checked against `SHA256SUMS.txt` when the release provides it.
 The signing certificate is checked only if `apksigner` is installed.
 
+## Authorship
+
+Written by TwoTimeMilestone4, assisted by Claude.
+
 ## License
 
 Apache-2.0. Clarity Browser belongs to its upstream author.
