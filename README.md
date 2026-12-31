@@ -95,6 +95,12 @@ The package is written to `~/rpmbuild/RPMS/noarch/`.
 The package version matches the upstream version it was made for (1.1.1).
 The launcher always fetches the latest release, so the installed app can be newer.
 
+## Upstream tracking
+
+A GitHub Actions workflow checks daily for a newer Clarity Browser release. When
+there is one, it updates the spec and this README, test-builds the RPM on Fedora,
+uploads it as a workflow artifact and commits the change.
+
 ## Security
 
 The download is checked against `SHA256SUMS.txt` when the release provides it.
