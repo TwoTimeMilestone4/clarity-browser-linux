@@ -24,10 +24,10 @@ upstream GitHub release, installs it into Waydroid and starts it.
 
 ```bash
 # Fedora
-sudo dnf install ./clarity-browser-linux-1.1.1-2*.noarch.rpm
+sudo dnf install ./clarity-browser-linux-*.noarch.rpm
 
 # openSUSE: add the Waydroid repository first (see below)
-sudo zypper install --allow-unsigned-rpm ./clarity-browser-linux-1.1.1-2*.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./clarity-browser-linux-*.noarch.rpm
 
 sudo waydroid init      # first time only
 clarity-browser
