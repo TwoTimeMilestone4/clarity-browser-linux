@@ -1,4 +1,4 @@
-# clarity-browser-linux 1.1.1
+# Clarity Browser for Linux
 
 Unofficial RPM launcher that runs [Clarity Browser](https://github.com/CarlMaxwell/Clarity-Browser),
 a privacy-focused Android browser, on Linux through Waydroid.
