@@ -92,7 +92,7 @@ The package is written to `~/rpmbuild/RPMS/noarch/`.
 
 ## Versioning
 
-The package version matches the upstream version it was made for (1.1.1).
+The package version matches the upstream version it was made for (1.1.2).
 The launcher always fetches the latest release, so the installed app can be newer.
 
 ## Upstream tracking

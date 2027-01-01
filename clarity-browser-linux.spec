@@ -1,6 +1,6 @@
 Name:           clarity-browser-linux
-Version:        1.1.1
-Release:        2%{?dist}
+Version:        1.1.2
+Release:        1%{?dist}
 Summary:        Launcher for the Clarity Browser Android app via Waydroid
 License:        Apache-2.0
 URL:            https://github.com/CarlMaxwell/Clarity-Browser
@@ -40,6 +40,9 @@ install -Dpm0644 %{SOURCE2} %{buildroot}%{_datadir}/icons/hicolor/512x512/apps/c
 %{_datadir}/icons/hicolor/512x512/apps/clarity-browser.png
 
 %changelog
+* Fri Jan 01 2027 TwoTimeMilestone4 - 1.1.2-1
+- Update to upstream Clarity Browser 1.1.2
+
 * Thu Dec 31 2026 TwoTimeMilestone4 - 1.1.1-2
 - Open in its own window by default
 
